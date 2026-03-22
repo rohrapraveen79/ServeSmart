@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Calendar — ServeSmart{% endblock %}
+{% block page_title %}Event Calendar{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-plus-circle-fill"></i> Add Event
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="event_date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Event Name</label>
+                        <input type="text" name="event_name" class="form-control"
+                               placeholder="e.g. Diwali, Mid Sem Exam" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Event Type</label>
+                        <select name="event_type" class="form-select">
+                            <option value="event">🎉 Festival / Event</option>
+                            <option value="exam">📝 Exam Day</option>
+                            <option value="holiday">🏖️ Holiday</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle me-2"></i>Add to Calendar
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body" style="padding:16px 20px;">
+                <div style="font-size:0.8rem;font-weight:600;color:#6B7280;margin-bottom:12px;">WHY THIS MATTERS</div>
+                <div style="font-size:0.875rem;color:#374151;line-height:1.6;">
+                    The AI model uses event data as a feature. Exam days typically reduce canteen visits, while festivals increase demand. Marking these days improves prediction accuracy.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-event"></i> Upcoming Events
+                <span class="ms-auto" style="font-size:0.75rem;color:#6B7280;font-weight:500;">
+                    {{ events|length }} events
+                </span>
+            </div>
+            <div class="card-body" style="padding:0;">
+                {% if events %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Event</th>
+                            <th>Type</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td style="color:#6B7280;font-size:0.85rem;">{{ event[1] }}</td>
+                            <td><strong>{{ event[2] }}</strong></td>
+                            <td>
+                                <span class="badge-{{ event[3] }}">{{ event[3] }}</span>
+                            </td>
+                            <td>
+                                <a href="/delete_event/{{ event[0] }}"
+                                   style="color:#EF4444;text-decoration:none;font-size:0.85rem;"
+                                   onclick="return confirm('Delete this event?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:250px;color:#9CA3AF;text-align:center;">
+                    <i class="bi bi-calendar-x" style="font-size:3rem;margin-bottom:12px;color:#D1D5DB;"></i>
+                    <p style="font-weight:600;color:#6B7280;">No events added yet</p>
+                    <p style="font-size:0.8rem;">Add exam days and festivals to improve AI accuracy</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

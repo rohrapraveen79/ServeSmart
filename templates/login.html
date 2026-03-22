@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Login — ServeSmart{% endblock %}
+{% block auth_content %}
+<div style="min-height:100vh;background:linear-gradient(135deg,#0F1117 0%,#1A1D2E 50%,#0F1117 100%);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="width:100%;max-width:400px;">
+
+        <!-- Logo -->
+        <div style="text-align:center;margin-bottom:32px;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:white;">
+                Serve<span style="color:#FF6B35;">Smart</span>
+            </div>
+            <div style="font-size:0.75rem;color:#8B8FA8;letter-spacing:2px;text-transform:uppercase;margin-top:4px;">
+                Canteen Intelligence
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div style="background:rgba(255,255,255,0.04);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:36px;">
+            <h5 style="color:white;font-weight:700;margin-bottom:4px;">Welcome back</h5>
+            <p style="color:#8B8FA8;font-size:0.875rem;margin-bottom:28px;">Sign in to your account</p>
+
+            <form method="POST">
+                <div style="margin-bottom:16px;">
+                    <label style="font-size:0.75rem;font-weight:600;color:#8B8FA8;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Username</label>
+                    <input type="text" name="username" required
+                        style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;color:white;font-size:0.875rem;outline:none;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color 0.2s;"
+                        placeholder="Enter username"
+                        onfocus="this.style.borderColor='#FF6B35'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                </div>
+                <div style="margin-bottom:24px;">
+                    <label style="font-size:0.75rem;font-weight:600;color:#8B8FA8;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Password</label>
+                    <input type="password" name="password" required
+                        style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;color:white;font-size:0.875rem;outline:none;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color 0.2s;"
+                        placeholder="Enter password"
+                        onfocus="this.style.borderColor='#FF6B35'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                </div>
+                <button type="submit"
+                    style="width:100%;background:#FF6B35;border:none;border-radius:10px;padding:12px;color:white;font-weight:700;font-size:0.9rem;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;"
+                    onmouseover="this.style.background='#E55A25'" onmouseout="this.style.background='#FF6B35'">
+                    Sign In →
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:20px;font-size:0.825rem;color:#8B8FA8;">
+                No account?
+                <a href="/auth/register" style="color:#FF6B35;font-weight:600;text-decoration:none;">Create one</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

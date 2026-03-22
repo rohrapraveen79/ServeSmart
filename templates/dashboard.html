@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — ServeSmart{% endblock %}
+{% block page_title %}Smart Analytics{% endblock %}
+{% block extra_css %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-sliders"></i> Graph Controls
+        <div class="ms-auto d-flex gap-2">
+            <select id="foodSelect" class="form-select form-select-sm" style="width:200px;">
+                <option value="">— Select Food Item —</option>
+                {% for item in food_items %}
+                <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+            <select id="viewSelect" class="form-select form-select-sm" style="width:140px;">
+                <option value="today">Today</option>
+                <option value="weekly" selected>Weekly</option>
+                <option value="monthly">Monthly</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-body" style="padding:24px;">
+        <div id="empty-state" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;color:#9CA3AF;text-align:center;">
+            <i class="bi bi-bar-chart-line" style="font-size:3rem;margin-bottom:12px;color:#D1D5DB;"></i>
+            <p style="font-weight:600;color:#6B7280;">Select a food item to view analytics</p>
+        </div>
+        <canvas id="salesChart" height="80" style="display:none;"></canvas>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('salesChart').getContext('2d');
+let chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'Quantity Sold',
+            data: [],
+            borderColor: '#FF6B35',
+            backgroundColor: 'rgba(255,107,53,0.08)',
+            borderWidth: 2.5,
+            pointRadius: 5,
+            pointBackgroundColor: '#FF6B35',
+            pointBorderColor: 'white',
+            pointBorderWidth: 2,
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: '#1A1D2E',
+                titleColor: '#fff',
+                bodyColor: '#8B8FA8',
+                padding: 12,
+                cornerRadius: 8,
+                mode: 'index',
+                intersect: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(0,0,0,0.04)' },
+                border: { display: false },
+                ticks: { color: '#9CA3AF', font: { size: 12 } }
+            },
+            x: {
+                grid: { display: false },
+                border: { display: false },
+                ticks: { color: '#9CA3AF', font: { size: 12 } }
+            }
+        }
+    }
+});
+
+function loadGraph() {
+    const food = document.getElementById('foodSelect').value;
+    const view = document.getElementById('viewSelect').value;
+    const empty = document.getElementById('empty-state');
+    const canvas = document.getElementById('salesChart');
+
+    if (!food) {
+        empty.style.display = 'flex';
+        canvas.style.display = 'none';
+        return;
+    }
+
+    fetch(`/graph_data?food_item=${encodeURIComponent(food)}&view_type=${view}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.labels.length === 0) {
+                empty.style.display = 'flex';
+                canvas.style.display = 'none';
+                return;
+            }
+            empty.style.display = 'none';
+            canvas.style.display = 'block';
+            chart.data.labels = data.labels;
+            chart.data.datasets[0].data = data.values;
+            chart.data.datasets[0].label = `${food}`;
+            chart.update('active');
+        });
+}
+
+document.getElementById('foodSelect').addEventListener('change', loadGraph);
+document.getElementById('viewSelect').addEventListener('change', loadGraph);
+</script>
+{% endblock %}

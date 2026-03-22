@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ServeSmart{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-light: #FF8C5A;
+            --primary-dark: #E55A25;
+            --sidebar-bg: #0F1117;
+            --sidebar-text: #8B8FA8;
+            --sidebar-active: #FF6B35;
+            --card-bg: #ffffff;
+            --body-bg: #F4F6FB;
+            --text-primary: #1A1D2E;
+            --text-secondary: #6B7280;
+            --border: #E5E9F0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--body-bg);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--sidebar-bg);
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .sidebar-brand .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-brand .brand-sub {
+            font-size: 0.7rem;
+            color: var(--sidebar-text);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .sidebar-brand .brand-dot {
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .nav-section-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(139,143,168,0.5);
+            padding: 8px 8px 4px;
+            margin-top: 8px;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--sidebar-text);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background: rgba(255,255,255,0.06);
+            color: white;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: rgba(255,107,53,0.15);
+            color: var(--primary);
+        }
+
+        .sidebar-nav .nav-link.active i {
+            color: var(--primary);
+        }
+
+        .sidebar-nav .nav-link i {
+            font-size: 1rem;
+            width: 18px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .user-avatar {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-role {
+            font-size: 0.65rem;
+            color: var(--sidebar-text);
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--sidebar-text);
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-left: auto;
+            padding: 4px;
+            border-radius: 4px;
+            transition: color 0.2s;
+        }
+
+        .logout-btn:hover { color: var(--danger); }
+
+        /* ── Main content ── */
+        .main-wrapper {
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .topbar-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .content-area {
+            padding: 28px;
+            flex: 1;
+        }
+
+        /* ── Cards ── */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header i { color: var(--primary); }
+        .card-body { padding: 20px; }
+
+        /* ── Stat cards ── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 80px; height: 80px;
+            border-radius: 0 14px 0 80px;
+            opacity: 0.08;
+        }
+
+        .stat-card.orange::before { background: var(--primary); }
+        .stat-card.green::before  { background: var(--success); }
+        .stat-card.blue::before   { background: var(--info); }
+        .stat-card.purple::before { background: #8B5CF6; }
+
+        .stat-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon.orange { background: rgba(255,107,53,0.1); color: var(--primary); }
+        .stat-icon.green  { background: rgba(16,185,129,0.1); color: var(--success); }
+        .stat-icon.blue   { background: rgba(59,130,246,0.1); color: var(--info); }
+        .stat-icon.purple { background: rgba(139,92,246,0.1); color: #8B5CF6; }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* ── Buttons ── */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        .btn-outline-primary {
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* ── Forms ── */
+        .form-control, .form-select {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.875rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+            outline: none;
+        }
+
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        /* ── Tables ── */
+        .table {
+            font-size: 0.875rem;
+        }
+
+        .table thead th {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+            background: #FAFBFC;
+        }
+
+        .table tbody td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #F0F2F7;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover td { background: #FAFBFC; }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        /* ── Badges ── */
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .badge-exam    { background: rgba(239,68,68,0.1);   color: #EF4444; }
+        .badge-event   { background: rgba(59,130,246,0.1);  color: #3B82F6; }
+        .badge-holiday { background: rgba(16,185,129,0.1);  color: #10B981; }
+
+        /* ── Alerts ── */
+        .alert {
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            padding: 12px 16px;
+        }
+
+        /* ── Insight boxes ── */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .insight-box {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .insight-box:hover { transform: translateY(-2px); }
+
+        .insight-box .icon { font-size: 2rem; margin-bottom: 8px; }
+        .insight-box strong { display: block; font-size: 0.85rem; margin-bottom: 4px; }
+        .insight-box .value { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+        .insight-box small { color: var(--text-secondary); font-size: 0.75rem; }
+
+        .insight-high  { background: rgba(245,158,11,0.06);  border-color: rgba(245,158,11,0.2); }
+        .insight-low   { background: rgba(16,185,129,0.06);  border-color: rgba(16,185,129,0.2); }
+        .insight-trend { background: rgba(59,130,246,0.06);  border-color: rgba(59,130,246,0.2); }
+        .insight-range { background: rgba(139,92,246,0.06);  border-color: rgba(139,92,246,0.2); }
+
+        /* ── Seller cards ── */
+        .seller-card {
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid;
+        }
+
+        .seller-best  { background: rgba(16,185,129,0.05);  border-color: rgba(16,185,129,0.2); }
+        .seller-worst { background: rgba(239,68,68,0.05);   border-color: rgba(239,68,68,0.2); }
+
+        .seller-card .emoji { font-size: 1.8rem; margin-bottom: 6px; }
+        .seller-card .title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); font-weight: 600; }
+        .seller-card .name  { font-weight: 700; font-size: 1rem; margin: 4px 0; }
+        .seller-card .qty   { font-size: 0.8rem; color: var(--text-secondary); }
+
+        /* ── Page header ── */
+        .page-header { margin-bottom: 24px; }
+        .page-header h4 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin: 0; }
+        .page-header p  { color: var(--text-secondary); font-size: 0.875rem; margin: 4px 0 0; }
+
+        /* ── Animations ── */
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-wrapper { margin-left: 0; }
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+            .insight-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-name">Serve<span class="brand-dot">Smart</span></div>
+        <div class="brand-sub">Canteen Intelligence</div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
+            <i class="bi bi-house-door"></i> Dashboard
+        </a>
+        <a class="nav-link {% if '/predict' in request.path %}active{% endif %}" href="/predict">
+            <i class="bi bi-robot"></i> AI Predict
+        </a>
+        <a class="nav-link {% if '/dashboard' in request.path %}active{% endif %}" href="/dashboard">
+            <i class="bi bi-bar-chart-line"></i> Analytics
+        </a>
+
+        <div class="nav-section-label">Manage</div>
+        <a class="nav-link {% if '/calendar' in request.path %}active{% endif %}" href="/calendar">
+            <i class="bi bi-calendar3"></i> Calendar
+        </a>
+        <a class="nav-link {% if '/sales' in request.path %}active{% endif %}" href="/sales">
+            <i class="bi bi-receipt"></i> Sales Log
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-pill">
+            <div class="user-avatar">{{ current_user.username[0].upper() }}</div>
+            <div>
+                <div class="user-name">{{ current_user.username }}</div>
+                <div class="user-role">Admin</div>
+            </div>
+            <a href="/auth/logout" class="logout-btn" title="Logout">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<!-- Main -->
+<div class="main-wrapper">
+    <div class="topbar">
+        <div class="topbar-title">{% block page_title %}ServeSmart{% endblock %}</div>
+        <div class="topbar-date">
+            <i class="bi bi-calendar3 me-1"></i>
+            <span id="today-date"></span>
+        </div>
+    </div>
+
+    <div class="content-area fade-in">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+{% else %}
+<!-- Auth pages -->
+<div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container pt-3">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% block auth_content %}{% endblock %}
+</div>
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+    const d = new Date();
+    document.getElementById('today-date') && (document.getElementById('today-date').textContent =
+        d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
