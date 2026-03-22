@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 from datetime import date
+from ml_model import get_prediction, get_best_worst_seller
 
 app = Flask(__name__)
 
@@ -49,6 +50,26 @@ def view_sales():
     sales = cursor.fetchall()
     conn.close()
     return render_template('sales.html', sales=sales)
+
+
+    # Prediction route
+@app.route('/predict', methods=['GET', 'POST'])
+def predict():
+    prediction = None
+    trend = None
+    food_item = None
+    best, worst = get_best_worst_seller()
+
+    if request.method == 'POST':
+        food_item = request.form['food_item']
+        prediction, trend = get_prediction(food_item)
+
+    return render_template('predict.html',
+                           prediction=prediction,
+                           trend=trend,
+                           food_item=food_item,
+                           best=best,
+                           worst=worst)
 
 if __name__ == '__main__':
     init_db()
