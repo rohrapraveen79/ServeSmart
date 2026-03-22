@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ServeSmart</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 60px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            width: 400px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 96%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ ServeSmart</h1>
+        <p>Enter today's food sales</p>
+
+        <form action="/add_sale" method="POST">
+            <input 
+                type="text" 
+                name="food_item" 
+                placeholder="Food item (e.g. Vada Pav)" 
+                required
+            />
+            <input 
+                type="number" 
+                name="quantity" 
+                placeholder="Quantity sold today" 
+                required
+            />
+            <button type="submit">Save Sale</button>
+        </form>
+        <br>
+        <a href="/sales" style="color: #4CAF50; font-weight: bold;">
+            📊 View All Sales →
+        </a>
+    </div>
+</body>
+</html>
