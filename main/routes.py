@@ -15,7 +15,58 @@ def get_db():
 @main_bp.route('/')
 @login_required
 def home():
-    return render_template('index.html')
+    conn = get_db()
+    cursor = conn.cursor()
+    today = str(date.today())
+
+    cursor.execute(
+        'SELECT SUM(quantity) FROM sales WHERE date = %s AND user_id = %s',
+        (today, current_user.id)
+    )
+    today_total = cursor.fetchone()[0] or 0
+
+    cursor.execute(
+        'SELECT COUNT(DISTINCT food_item) FROM sales WHERE user_id = %s',
+        (current_user.id,)
+    )
+    total_items = cursor.fetchone()[0] or 0
+
+    cursor.execute('''
+        SELECT food_item, SUM(quantity) as total FROM sales
+        WHERE date = %s AND user_id = %s
+        GROUP BY food_item ORDER BY total DESC LIMIT 1
+    ''', (today, current_user.id))
+    best = cursor.fetchone()
+
+    cursor.execute(
+        'SELECT COUNT(*) FROM sales WHERE user_id = %s',
+        (current_user.id,)
+    )
+    total_entries = cursor.fetchone()[0] or 0
+
+    cursor.execute('''
+        SELECT food_item, quantity, date FROM sales
+        WHERE user_id = %s ORDER BY date DESC, id DESC LIMIT 5
+    ''', (current_user.id,))
+    recent_sales = cursor.fetchall()
+
+    cursor.execute('''
+        SELECT food_item, SUM(quantity) as total FROM sales
+        WHERE date = %s AND user_id = %s
+        GROUP BY food_item ORDER BY total DESC LIMIT 5
+    ''', (today, current_user.id))
+    top_today = cursor.fetchall()
+
+    conn.close()
+
+    return render_template('index.html',
+                           today_total=today_total,
+                           total_items=total_items,
+                           best=best,
+                           total_entries=total_entries,
+                           recent_sales=recent_sales,
+                           top_today=top_today,
+                           today=today)
 
 
 @main_bp.route('/add_sale', methods=['POST'])
@@ -24,7 +75,6 @@ def add_sale():
     food_item = request.form['food_item']
     quantity = request.form['quantity']
     today = str(date.today())
-
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute(

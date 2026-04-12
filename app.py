@@ -18,6 +18,8 @@ def create_app():
 
     with app.app_context():
         init_db()
+        # Make enumerate available in templates
+    app.jinja_env.globals.update(enumerate=enumerate)
 
     return app
 
